@@ -8,18 +8,20 @@ const markerColorSchema = z.enum([
 
 export function registerMarkerTools(server: McpServer) {
 
-  server.tool(
+  server.registerTool(
     "add_marker",
-    "Add a marker to the active sequence",
     {
-      time: z.number().describe("Time in seconds to place the marker"),
-      name: z.string().optional().describe("Marker name"),
-      comment: z.string().optional().describe("Marker comment/notes"),
-      color: markerColorSchema.optional().describe("Marker color (default: green)"),
-      duration: z.number().optional().describe("Marker duration in seconds (0 for point marker)"),
-      markerType: z.enum(["comment", "chapter", "segmentation", "webLink", "flashCuePoint"]).optional().describe("Marker type (default: comment)"),
-      url: z.string().optional().describe("URL for webLink markers"),
-      frameTarget: z.string().optional().describe("Frame target for webLink markers"),
+      description: "Add a marker to the active sequence",
+      inputSchema: {
+        time: z.number().describe("Time in seconds to place the marker"),
+        name: z.string().optional().describe("Marker name"),
+        comment: z.string().optional().describe("Marker comment/notes"),
+        color: markerColorSchema.optional().describe("Marker color (default: green)"),
+        duration: z.number().optional().describe("Marker duration in seconds (0 for point marker)"),
+        markerType: z.enum(["comment", "chapter", "segmentation", "webLink", "flashCuePoint"]).optional().describe("Marker type (default: comment)"),
+        url: z.string().optional().describe("URL for webLink markers"),
+        frameTarget: z.string().optional().describe("Frame target for webLink markers"),
+      },
     },
     async ({ time, name, comment, color, duration, markerType, url, frameTarget }) =>
       toolResult(await callPremiere("addMarker", [
@@ -28,31 +30,37 @@ export function registerMarkerTools(server: McpServer) {
       ]))
   );
 
-  server.tool(
+  server.registerTool(
     "get_markers",
-    "Get all markers on the active sequence",
-    {},
+    {
+      description: "Get all markers on the active sequence",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("getMarkers"))
   );
 
-  server.tool(
+  server.registerTool(
     "remove_marker",
-    "Remove a specific marker from the active sequence by index",
     {
-      markerIndex: z.number().describe("Index of the marker to remove (0-based, in time order)"),
+      description: "Remove a specific marker from the active sequence by index",
+      inputSchema: {
+        markerIndex: z.number().describe("Index of the marker to remove (0-based, in time order)"),
+      },
     },
     async ({ markerIndex }) => toolResult(await callPremiere("removeMarker", [markerIndex]))
   );
 
-  server.tool(
+  server.registerTool(
     "update_marker",
-    "Update properties of an existing marker",
     {
-      markerIndex: z.number().describe("Index of the marker to update"),
-      name: z.string().optional().describe("New marker name"),
-      comment: z.string().optional().describe("New marker comment"),
-      color: markerColorSchema.optional().describe("New marker color"),
-      duration: z.number().optional().describe("New marker duration in seconds"),
+      description: "Update properties of an existing marker",
+      inputSchema: {
+        markerIndex: z.number().describe("Index of the marker to update"),
+        name: z.string().optional().describe("New marker name"),
+        comment: z.string().optional().describe("New marker comment"),
+        color: markerColorSchema.optional().describe("New marker color"),
+        duration: z.number().optional().describe("New marker duration in seconds"),
+      },
     },
     async ({ markerIndex, name, comment, color, duration }) =>
       toolResult(await callPremiere("updateMarker", [
@@ -60,24 +68,28 @@ export function registerMarkerTools(server: McpServer) {
       ]))
   );
 
-  server.tool(
+  server.registerTool(
     "clear_all_markers",
-    "Remove all markers from the active sequence",
-    {},
+    {
+      description: "Remove all markers from the active sequence",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("clearAllMarkers"))
   );
 
-  server.tool(
+  server.registerTool(
     "add_clip_marker",
-    "Add a marker to a specific clip on the timeline",
     {
-      trackType: z.enum(["video", "audio"]).describe("Track type"),
-      trackIndex: z.number().describe("Track index"),
-      clipIndex: z.number().describe("Clip index"),
-      time: z.number().describe("Time in seconds relative to clip start"),
-      name: z.string().optional().describe("Marker name"),
-      comment: z.string().optional().describe("Marker comment"),
-      color: markerColorSchema.optional().describe("Marker color"),
+      description: "Add a marker to a specific clip on the timeline",
+      inputSchema: {
+        trackType: z.enum(["video", "audio"]).describe("Track type"),
+        trackIndex: z.number().describe("Track index"),
+        clipIndex: z.number().describe("Clip index"),
+        time: z.number().describe("Time in seconds relative to clip start"),
+        name: z.string().optional().describe("Marker name"),
+        comment: z.string().optional().describe("Marker comment"),
+        color: markerColorSchema.optional().describe("Marker color"),
+      },
     },
     async ({ trackType, trackIndex, clipIndex, time, name, comment, color }) =>
       toolResult(await callPremiere("addClipMarker", [
@@ -85,27 +97,31 @@ export function registerMarkerTools(server: McpServer) {
       ]))
   );
 
-  server.tool(
+  server.registerTool(
     "get_clip_markers",
-    "Get all markers on a specific clip",
     {
-      trackType: z.enum(["video", "audio"]).describe("Track type"),
-      trackIndex: z.number().describe("Track index"),
-      clipIndex: z.number().describe("Clip index"),
+      description: "Get all markers on a specific clip",
+      inputSchema: {
+        trackType: z.enum(["video", "audio"]).describe("Track type"),
+        trackIndex: z.number().describe("Track index"),
+        clipIndex: z.number().describe("Clip index"),
+      },
     },
     async ({ trackType, trackIndex, clipIndex }) =>
       toolResult(await callPremiere("getClipMarkers", [trackType, trackIndex, clipIndex]))
   );
 
-  server.tool(
+  server.registerTool(
     "add_project_item_marker",
-    "Add a marker to a project item (source clip, not timeline)",
     {
-      nodeId: z.string().describe("The nodeId of the project item"),
-      time: z.number().describe("Time in seconds"),
-      name: z.string().optional().describe("Marker name"),
-      comment: z.string().optional().describe("Marker comment"),
-      color: markerColorSchema.optional().describe("Marker color"),
+      description: "Add a marker to a project item (source clip, not timeline)",
+      inputSchema: {
+        nodeId: z.string().describe("The nodeId of the project item"),
+        time: z.number().describe("Time in seconds"),
+        name: z.string().optional().describe("Marker name"),
+        comment: z.string().optional().describe("Marker comment"),
+        color: markerColorSchema.optional().describe("Marker color"),
+      },
     },
     async ({ nodeId, time, name, comment, color }) =>
       toolResult(await callPremiere("addProjectItemMarker", [

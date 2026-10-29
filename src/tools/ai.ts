@@ -29,10 +29,12 @@ async function ensureOutputDir(): Promise<string> {
 
 export function registerAiTools(server: McpServer) {
 
-  server.tool(
+  server.registerTool(
     "elevenlabs_list_voices",
-    "List available ElevenLabs voices. Requires ELEVENLABS_API_KEY environment variable.",
-    {},
+    {
+      description: "List available ElevenLabs voices. Requires ELEVENLABS_API_KEY environment variable.",
+      inputSchema: {},
+    },
     async () => {
       const key = getApiKey();
       if (!key) return toolResult({ error: "ELEVENLABS_API_KEY environment variable not set. Get your key from https://elevenlabs.io" });
@@ -53,22 +55,24 @@ export function registerAiTools(server: McpServer) {
     }
   );
 
-  server.tool(
+  server.registerTool(
     "elevenlabs_generate_speech",
-    "Generate speech audio from text using ElevenLabs AI. Saves the audio file and optionally imports it into Premiere Pro and places it on the timeline. Requires ELEVENLABS_API_KEY environment variable.",
     {
-      text: z.string().describe("Text to convert to speech"),
-      voice_id: z.string().optional().describe("ElevenLabs voice ID (default: Rachel - 21m00Tcm4TlvDq8ikWAM). Use elevenlabs_list_voices to see options."),
-      model_id: z.string().optional().describe("Model ID (default: eleven_multilingual_v2). Options: eleven_multilingual_v2, eleven_turbo_v2, eleven_monolingual_v1"),
-      stability: z.number().optional().describe("Voice stability 0-1 (default: 0.5). Lower = more expressive, higher = more consistent"),
-      similarity_boost: z.number().optional().describe("Similarity boost 0-1 (default: 0.75). Higher = closer to original voice"),
-      style: z.number().optional().describe("Style exaggeration 0-1 (default: 0). Higher = more expressive"),
-      speed: z.number().optional().describe("Speaking speed 0.25-4.0 (default: 1.0)"),
-      filename: z.string().optional().describe("Output filename (without extension). Default: auto-generated from text"),
-      import_to_premiere: z.boolean().optional().describe("Import the generated audio into the Premiere Pro project (default: true)"),
-      add_to_timeline: z.boolean().optional().describe("Also add the audio to the active sequence timeline (default: false)"),
-      audio_track: z.number().optional().describe("Audio track index when adding to timeline (default: 1)"),
-      timeline_start: z.number().optional().describe("Start time in seconds when adding to timeline (default: 0)"),
+      description: "Generate speech audio from text using ElevenLabs AI. Saves the audio file and optionally imports it into Premiere Pro and places it on the timeline. Requires ELEVENLABS_API_KEY environment variable.",
+      inputSchema: {
+        text: z.string().describe("Text to convert to speech"),
+        voice_id: z.string().optional().describe("ElevenLabs voice ID (default: Rachel - 21m00Tcm4TlvDq8ikWAM). Use elevenlabs_list_voices to see options."),
+        model_id: z.string().optional().describe("Model ID (default: eleven_multilingual_v2). Options: eleven_multilingual_v2, eleven_turbo_v2, eleven_monolingual_v1"),
+        stability: z.number().optional().describe("Voice stability 0-1 (default: 0.5). Lower = more expressive, higher = more consistent"),
+        similarity_boost: z.number().optional().describe("Similarity boost 0-1 (default: 0.75). Higher = closer to original voice"),
+        style: z.number().optional().describe("Style exaggeration 0-1 (default: 0). Higher = more expressive"),
+        speed: z.number().optional().describe("Speaking speed 0.25-4.0 (default: 1.0)"),
+        filename: z.string().optional().describe("Output filename (without extension). Default: auto-generated from text"),
+        import_to_premiere: z.boolean().optional().describe("Import the generated audio into the Premiere Pro project (default: true)"),
+        add_to_timeline: z.boolean().optional().describe("Also add the audio to the active sequence timeline (default: false)"),
+        audio_track: z.number().optional().describe("Audio track index when adding to timeline (default: 1)"),
+        timeline_start: z.number().optional().describe("Start time in seconds when adding to timeline (default: 0)"),
+      },
     },
     async (params) => {
       const key = getApiKey();
@@ -150,19 +154,21 @@ export function registerAiTools(server: McpServer) {
     }
   );
 
-  server.tool(
+  server.registerTool(
     "elevenlabs_generate_captions_voice",
-    "Generate AI voiceover for multiple caption texts. Creates individual audio files for each caption and optionally places them on the timeline at the correct times.",
     {
-      captions: z.array(z.object({
-        text: z.string().describe("Caption/line text to speak"),
-        start: z.number().describe("Start time in seconds on the timeline"),
-      })).describe("Array of captions with text and start times"),
-      voice_id: z.string().optional().describe("ElevenLabs voice ID"),
-      model_id: z.string().optional().describe("Model ID (default: eleven_multilingual_v2)"),
-      speed: z.number().optional().describe("Speaking speed 0.25-4.0 (default: 1.0)"),
-      add_to_timeline: z.boolean().optional().describe("Add all generated audio clips to the timeline (default: true)"),
-      audio_track: z.number().optional().describe("Audio track index (default: 2)"),
+      description: "Generate AI voiceover for multiple caption texts. Creates individual audio files for each caption and optionally places them on the timeline at the correct times.",
+      inputSchema: {
+        captions: z.array(z.object({
+          text: z.string().describe("Caption/line text to speak"),
+          start: z.number().describe("Start time in seconds on the timeline"),
+        })).describe("Array of captions with text and start times"),
+        voice_id: z.string().optional().describe("ElevenLabs voice ID"),
+        model_id: z.string().optional().describe("Model ID (default: eleven_multilingual_v2)"),
+        speed: z.number().optional().describe("Speaking speed 0.25-4.0 (default: 1.0)"),
+        add_to_timeline: z.boolean().optional().describe("Add all generated audio clips to the timeline (default: true)"),
+        audio_track: z.number().optional().describe("Audio track index (default: 2)"),
+      },
     },
     async (params) => {
       const key = getApiKey();

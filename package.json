@@ -7,17 +7,27 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "dev": "tsc --watch"
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test test/smoke.test.mjs"
   },
-  "keywords": ["mcp", "premiere-pro", "adobe", "video-editing", "claude", "ai"],
+  "keywords": [
+    "mcp",
+    "premiere-pro",
+    "adobe",
+    "video-editing",
+    "claude",
+    "ai"
+  ],
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "ws": "^8.16.0"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.22.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@types/ws": "^8.5.10",
-    "typescript": "^5.3.3"
+    "@types/node": "^24.19.2",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
   }
 }

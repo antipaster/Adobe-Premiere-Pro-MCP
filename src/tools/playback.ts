@@ -4,139 +4,173 @@ import { callPremiere, toolResult } from "../bridge.js";
 
 export function registerPlaybackTools(server: McpServer) {
 
-  server.tool(
+  server.registerTool(
     "set_playhead",
-    "Set the playhead (CTI) position on the active sequence",
     {
-      time: z.number().describe("Time in seconds"),
+      description: "Set the playhead (CTI) position on the active sequence",
+      inputSchema: {
+        time: z.number().describe("Time in seconds"),
+      },
     },
     async ({ time }) => toolResult(await callPremiere("setPlayhead", [time]))
   );
 
-  server.tool(
+  server.registerTool(
     "get_playhead",
-    "Get the current playhead position",
-    {},
+    {
+      description: "Get the current playhead position",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("getPlayhead"))
   );
 
-  server.tool(
+  server.registerTool(
     "play",
-    "Start playback of the active sequence",
     {
-      speed: z.number().optional().describe("Playback speed multiplier (1 = normal, -1 = reverse, 2 = 2x, etc.)"),
+      description: "Start playback of the active sequence",
+      inputSchema: {
+        speed: z.number().optional().describe("Playback speed multiplier (1 = normal, -1 = reverse, 2 = 2x, etc.)"),
+      },
     },
     async ({ speed }) => toolResult(await callPremiere("play", [speed ?? 1]))
   );
 
-  server.tool(
+  server.registerTool(
     "stop",
-    "Stop playback of the active sequence",
-    {},
+    {
+      description: "Stop playback of the active sequence",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("stop"))
   );
 
-  server.tool(
+  server.registerTool(
     "step_forward",
-    "Step forward by a number of frames",
     {
-      frames: z.number().optional().describe("Number of frames to step (default: 1)"),
+      description: "Step forward by a number of frames",
+      inputSchema: {
+        frames: z.number().optional().describe("Number of frames to step (default: 1)"),
+      },
     },
     async ({ frames }) => toolResult(await callPremiere("stepForward", [frames || 1]))
   );
 
-  server.tool(
+  server.registerTool(
     "step_backward",
-    "Step backward by a number of frames",
     {
-      frames: z.number().optional().describe("Number of frames to step (default: 1)"),
+      description: "Step backward by a number of frames",
+      inputSchema: {
+        frames: z.number().optional().describe("Number of frames to step (default: 1)"),
+      },
     },
     async ({ frames }) => toolResult(await callPremiere("stepBackward", [frames || 1]))
   );
 
-  server.tool(
+  server.registerTool(
     "go_to_in_point",
-    "Move the playhead to the sequence in point",
-    {},
+    {
+      description: "Move the playhead to the sequence in point",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("goToInPoint"))
   );
 
-  server.tool(
+  server.registerTool(
     "go_to_out_point",
-    "Move the playhead to the sequence out point",
-    {},
+    {
+      description: "Move the playhead to the sequence out point",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("goToOutPoint"))
   );
 
-  server.tool(
+  server.registerTool(
     "go_to_start",
-    "Move the playhead to the start of the sequence",
-    {},
+    {
+      description: "Move the playhead to the start of the sequence",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("goToStart"))
   );
 
-  server.tool(
+  server.registerTool(
     "go_to_end",
-    "Move the playhead to the end of the sequence",
-    {},
+    {
+      description: "Move the playhead to the end of the sequence",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("goToEnd"))
   );
 
-  server.tool(
+  server.registerTool(
     "go_to_next_edit",
-    "Move the playhead to the next edit point (cut) on the timeline",
-    {},
+    {
+      description: "Move the playhead to the next edit point (cut) on the timeline",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("goToNextEdit"))
   );
 
-  server.tool(
+  server.registerTool(
     "go_to_previous_edit",
-    "Move the playhead to the previous edit point (cut) on the timeline",
-    {},
+    {
+      description: "Move the playhead to the previous edit point (cut) on the timeline",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("goToPreviousEdit"))
   );
 
-  server.tool(
+  server.registerTool(
     "open_in_source_monitor",
-    "Open a project item in the Source Monitor",
     {
-      nodeId: z.string().describe("The nodeId of the project item to open"),
+      description: "Open a project item in the Source Monitor",
+      inputSchema: {
+        nodeId: z.string().describe("The nodeId of the project item to open"),
+      },
     },
     async ({ nodeId }) => toolResult(await callPremiere("openInSourceMonitor", [nodeId]))
   );
 
-  server.tool(
+  server.registerTool(
     "get_source_monitor_clip",
-    "Get info about the clip currently loaded in the Source Monitor",
-    {},
+    {
+      description: "Get info about the clip currently loaded in the Source Monitor",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("getSourceMonitorClip"))
   );
 
-  server.tool(
+  server.registerTool(
     "set_source_in_out",
-    "Set in and out points on the clip in the Source Monitor",
     {
-      inPoint: z.number().optional().describe("In point in seconds"),
-      outPoint: z.number().optional().describe("Out point in seconds"),
+      description: "Set in and out points on the clip in the Source Monitor",
+      inputSchema: {
+        inPoint: z.number().optional().describe("In point in seconds"),
+        outPoint: z.number().optional().describe("Out point in seconds"),
+      },
     },
     async ({ inPoint, outPoint }) =>
       toolResult(await callPremiere("setSourceInOut", [inPoint ?? -1, outPoint ?? -1]))
   );
 
-  server.tool(
+  server.registerTool(
     "set_workspace",
-    "Switch to a specific workspace layout",
     {
-      workspaceName: z.string().describe("Name of the workspace (e.g. 'Editing', 'Color', 'Audio', 'Effects', 'Graphics')"),
+      description: "Switch to a specific workspace layout",
+      inputSchema: {
+        workspaceName: z.string().describe("Name of the workspace (e.g. 'Editing', 'Color', 'Audio', 'Effects', 'Graphics')"),
+      },
     },
     async ({ workspaceName }) =>
       toolResult(await callPremiere("setWorkspace", [workspaceName]))
   );
 
-  server.tool(
+  server.registerTool(
     "set_label_defaults",
-    "Get the current zoom level and visible range of the timeline",
-    {},
+    {
+      description: "Get the current zoom level and visible range of the timeline",
+      inputSchema: {},
+    },
     async () => toolResult(await callPremiere("getTimelineZoom"))
   );
 }
